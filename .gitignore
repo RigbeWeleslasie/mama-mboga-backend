@@ -7,3 +7,7 @@ db*.backup
 db_backup.json
 *.sqlite3
 backups/
+STATICFILES_DIRS = (
+    os.path.join(BASE_DIR, 'static'),
+)
+.env
