@@ -1,5 +1,6 @@
 import os
 import dj_database_url
+from dotenv import load_dotenv
 """
 
 Django settings for backend project.
@@ -120,5 +121,7 @@ STATIC_URL = '/static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 
+
 CORS_ALLOW_ALL_ORIGINS = True
+load_dotenv()  # take environment variables
 
