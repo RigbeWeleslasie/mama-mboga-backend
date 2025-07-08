@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Location
 from .serializers import LocationSerializer
-from .utils import haversine_distance, reverse_geocode  # Import reverse_geocode!
+from .utils import haversine_distance, reverse_geocode  
 
 class CreateLocationView(APIView):
     def post(self, request):
@@ -11,9 +11,7 @@ class CreateLocationView(APIView):
         if serializer.is_valid():
             lat = serializer.validated_data['latitude']
             lon = serializer.validated_data['longitude']
-            # Get address using reverse geocoding
             address = reverse_geocode(lat, lon)
-            # Save with address
             serializer.save(address=address)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -31,7 +29,7 @@ class NearbyMamaMbogaView(APIView):
         try:
             user_lat = float(request.query_params.get('latitude'))
             user_lon = float(request.query_params.get('longitude'))
-            radius = float(request.query_params.get('radius', 5))  # Default 5 miles
+            radius = float(request.query_params.get('radius', 5))  
         except (TypeError, ValueError):
             return Response({'error': 'Invalid or missing latitude/longitude.'}, status=400)
 
