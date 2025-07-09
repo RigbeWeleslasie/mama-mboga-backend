@@ -72,18 +72,15 @@ class ScheduledItemViewSet(viewsets.ModelViewSet):
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all().order_by('-order_date')
     serializer_class = OrderSerializer
-
     def get_queryset(self):
         user_id = self.request.query_params.get('user_id')
         qs = self.queryset
         if user_id:
             qs = qs.filter(buyer__user_id=user_id)
         return qs
-    
 class OrderItemViewSet(viewsets.ModelViewSet):
     queryset = OrderItem.objects.all()
     serializer_class=OrderItemSerializer
-
     def get_queryset(self):
         order_id = self.request.query_params.get('order')
         qs = self.queryset
@@ -302,10 +299,6 @@ class MakePayment(APIView):
     def notify_receiver(self, receiver_phone: str, amount: str, order_id: str, status: str):
         message = f"Payment of {amount} KSH for order {order_id} {status}."
         logger.info(f"Notification to receiver {receiver_phone}: {message}")
-
-        
-
-
 class STKPushCallbackView(APIView):
     def post(self, request, *args, **kwargs):
         logger.info(f"Raw request body: {request.body}")

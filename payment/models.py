@@ -80,7 +80,6 @@ class Payment(models.Model):
         auto_now=True,
         help_text="Timestamp when the payment record was last updated"
     )
-
     class Meta:
         verbose_name = "Payment"
         verbose_name_plural = "Payments"
