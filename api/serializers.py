@@ -162,11 +162,6 @@ class VendorProductSerializer(serializers.ModelSerializer):
             'price', 'quantity', 'description', 'added_on', 'updated_at'
         ]
 
-class PaymentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Payment
-        fields = ['payment_id', 'method', 'status', 'amount', 'created_at']
-
 class SubscriptionBoxSerializer(serializers.ModelSerializer):
     class Meta:
         model = SubscriptionBox
@@ -195,12 +190,34 @@ class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
         fields = "__all__"
-
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(source='orderitem_set', many=True, read_only=True)
     vendor_name = serializers.CharField(source='vendor.name', read_only=True)
     buyer_name = serializers.CharField(source='buyer.name', read_only=True)
+    total_price = serializers.DecimalField(read_only=True, max_digits=10, decimal_places=2)
     class Meta:
         model = Order
         fields = "__all__"
 
+
+class MpesaPaymentSerializer(serializers.Serializer):
+     class Meta:
+        model = Payment
+        fields = '__all__'
+
+class STKPushSerializer(serializers.Serializer):
+    phone_number = serializers.CharField()
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    account_reference = serializers.CharField()
+    transaction_desc = serializers.CharField()
+
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = [
+            'payment_id', 'order', 'method', 'status', 'amount',
+            'merchant_request_id', 'checkout_request_id', 'result_code',
+            'result_desc', 'mpesa_receipt_number', 'phone_number',
+            'transaction_date', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['payment_id', 'created_at', 'updated_at']

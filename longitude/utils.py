@@ -2,10 +2,8 @@ import math
 import requests
 
 def haversine_distance(lat1, lon1, lat2, lon2):
-    """
-    Calculate distance in miles between two points given in decimal degrees.
-    """
-    R = 6371.0  # Earth radius in kilometers
+  
+    R = 6371.0 
     phi1 = math.radians(lat1)
     phi2 = math.radians(lat2)
     delta_phi = math.radians(lat2 - lat1)
@@ -21,9 +19,7 @@ def haversine_distance(lat1, lon1, lat2, lon2):
     return distance_miles
 
 def reverse_geocode(lat, lon):
-    """
-    Get a human-readable address from latitude and longitude using OpenStreetMap Nominatim.
-    """
+   
     try:
         url = f"https://nominatim.openstreetmap.org/reverse"
         params = {
