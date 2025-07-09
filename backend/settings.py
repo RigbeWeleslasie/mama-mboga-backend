@@ -122,7 +122,36 @@ STATIC_URL = '/static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
-
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 CORS_ALLOW_ALL_ORIGINS = True
 
+
+from dotenv import load_dotenv
+import os
+load_dotenv()  
+from pathlib import Path
+import dj_database_url
+
+load_dotenv()
+LIPANAMPESA_PASSKEY = os.getenv("LIPANAMPESA_PASSKEY")
+CALL_BACK_URL = os.getenv("CALL_BACK_URL")
+CONSUMER_KEY = os.getenv("CONSUMER_KEY")
+CONSUMER_SECRET = os.getenv("CONSUMER_SECRET")
+LIPANAMPESA_SHORTCODE = os.getenv("LIPANAMPESA_SHORTCODE")
+RECEIVER_PHONE = os.getenv("RECEIVER_PHONE")
+BUSINESS_SHORT_CODE = os.getenv("BUSINESS_SHORT_CODE")
+TRANSACTION_TYPE = os.getenv("TRANSACTION_TYPE")
+ACCOUNT_REFERENCE = os.getenv("ACCOUNT_REFERENCE")
+TRANSACTION_DESCRIPTION = os.getenv("TRANSACTION_DESCRIPTION")
+ACCESS_TOKEN_URL = os.getenv("ACCESS_TOKEN_URL")
+API_RESOURCE_URL = os.getenv("API_RESOURCE_URL")
+STK_PUSH_URL = os.getenv("STK_PUSH_URL")
+AFRICASTALKING_API_KEY = os.getenv("AFRICASTALKING_API_KEY")
+AFRICASTALKING_USERNAME = os.getenv("AFRICASTALKING_USERNAME")
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+DEFAULT_ORDER_ID = 1
