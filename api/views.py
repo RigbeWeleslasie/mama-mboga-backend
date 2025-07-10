@@ -227,20 +227,6 @@ class MakePayment(APIView):
 
     def make_mpesa_payment_request(self, amount: str, phone: str, order_id: str) -> dict:
         try:
-           
-            CONSUMER_KEY = config('CONSUMER_KEY')
-            CONSUMER_SECRET = config('CONSUMER_SECRET')
-            LIPANAMPESA_PASSKEY = config('LIPANAMPESA_PASSKEY')
-            BUSINESS_SHORT_CODE = config('BUSINESS_SHORT_CODE')
-            TRANSACTION_TYPE = config('TRANSACTION_TYPE')
-            CALL_BACK_URL = config('CALL_BACK_URL')
-            ACCOUNT_REFERENCE = config('ACCOUNT_REFERENCE')
-            TRANSACTION_DESCRIPTION = config('TRANSACTION_DESCRIPTION')
-            STK_PUSH_URL = config('STK_PUSH_URL')
-            access_token = self.generate_access_token(CONSUMER_KEY, CONSUMER_SECRET)
-            timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-            password_string = f"{BUSINESS_SHORT_CODE}{LIPANAMPESA_PASSKEY}{timestamp}"
-            password = base64.b64encode(password_string.encode()).decode()
 
             headers = {
                 "Authorization": f"Bearer {access_token}",
