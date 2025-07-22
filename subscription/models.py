@@ -20,7 +20,7 @@ class SubscriptionBox(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name='customer_subscriptions',
-        limit_choices_to={'type': 'customer'},
+        limit_choices_to={'user_type': 'customer'},
         help_text="User of type 'customer'",
         blank=True,
         null=True
@@ -29,7 +29,7 @@ class SubscriptionBox(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name='vendor_subscriptions',
-        limit_choices_to={'type': 'vendor'},
+        limit_choices_to={'user_type': 'vendor'},
         help_text="User of type 'vendor'",
         blank=True,
         null=True

@@ -43,7 +43,7 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     def validate_customer_name(self, value):
         try:
-            user = User.objects.get(name=value, type='customer')
+            user = User.objects.get(name=value, user_type='customer')
             return user
         except User.DoesNotExist:
             raise serializers.ValidationError(f"Customer with name '{value}' not found or not a customer.")
@@ -60,7 +60,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         if isinstance(product, str):
             product = Product.objects.get(name=product)
         if isinstance(customer, str):
-            customer = User.objects.get(name=customer, type='customer')
+            customer = User.objects.get(name=customer, user_type='customer')
 
         cart, _ = Cart.objects.get_or_create(customer=customer)
         cart_item, created = CartItem.objects.get_or_create(
@@ -97,14 +97,14 @@ class CartSerializer(serializers.ModelSerializer):
         user = None
         if customer_name and customer_id:
             try:
-                user = User.objects.get(name=customer_name, user_id=customer_id, type='customer')
+                user = User.objects.get(name=customer_name, user_id=customer_id, user_type='customer')
             except User.DoesNotExist:
                 raise serializers.ValidationError(
                     f"No customer found with name '{customer_name}' and user_id '{customer_id}'."
                 )
         elif customer_name:
             try:
-                user = User.objects.get(name=customer_name, type='customer')
+                user = User.objects.get(name=customer_name, user_type='customer')
             except User.DoesNotExist:
                 raise serializers.ValidationError(f"Customer with name '{customer_name}' not found or not a customer.")
             except User.MultipleObjectsReturned:
@@ -113,7 +113,7 @@ class CartSerializer(serializers.ModelSerializer):
                 )
         else:
             try:
-                user = User.objects.get(user_id=customer_id, type='customer')
+                user = User.objects.get(user_id=customer_id, user_type='customer')
             except User.DoesNotExist:
                 raise serializers.ValidationError(f"Customer with user_id '{customer_id}' not found or not a customer.")
 
@@ -148,7 +148,7 @@ class VendorSerializer(serializers.ModelSerializer):
 class VendorProductSerializer(serializers.ModelSerializer):
     vendor = VendorSerializer(read_only=True)
     vendor_id = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.filter(type='vendor'), source='vendor', write_only=True
+        queryset=User.objects.filter(user_type='vendor'), source='vendor', write_only=True
     )
     product = ProductSerializer(read_only=True)
     product_id = serializers.PrimaryKeyRelatedField(
@@ -221,3 +221,8 @@ class PaymentSerializer(serializers.ModelSerializer):
             'transaction_date', 'created_at', 'updated_at'
         ]
         read_only_fields = ['payment_id', 'created_at', 'updated_at']
+
+def validate_cart_customer_type(user):
+    if getattr(user, "user_type", None) != "customer":
+        raise serializers.ValidationError("Only users with user_type 'customer' can have a cart.")
+    return user

@@ -6,10 +6,22 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.filters import SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework import viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from users.permissions import IsVendor, IsAdminUserType, IsVendorOrAdmin
+from product.models import Product
+from .serializers import ProductSerializer
 from django.http import JsonResponse
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.conf import settings
+from rest_framework import viewsets
+from api.permissions import IsCustomer
+from subscription.models import SubscriptionBox, ScheduledItem
+from .serializers import SubscriptionBoxSerializer, ScheduledItemSerializer
 import logging
 import requests
 import base64
@@ -45,10 +57,16 @@ from datetime import datetime
 from base64 import b64encode
 from decouple import config
 import logging
-from django.core.exceptions import ObjectDoesNotExist
 from .serializers import PaymentSerializer  
 from django.conf import settings
-
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from api.permissions import IsCustomer
+from cart.models import Cart, CartItem
+from .serializers import CartSerializer, CartItemSerializer
+from api.permissions import IsCustomer, IsVendor, IsAdminUserType
+from orders.models import Order, OrderItem
+from .serializers import OrderSerializer, OrderItemSerializer
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
@@ -92,7 +110,7 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     filter_backends = [DjangoFilterBackend, SearchFilter]
-    filterset_fields = ['type']
+    filterset_fields = ['user_type']
     search_fields = ['name', 'phone_number', 'location', 'shop_name']
 class CartItemViewSet(viewsets.ModelViewSet):
     queryset = CartItem.objects.all()
@@ -422,9 +440,104 @@ class ApiRootView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+
+    def get_permissions(self):
+        # List (GET) and retrieve (GET detail): allow anyone
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        # Create (POST): Only vendors/admins
+        elif self.action == 'create':
+            return [IsAuthenticated(), IsVendorOrAdmin()]
+        # Update/Delete: Only admin
+        elif self.action in ['update', 'partial_update', 'destroy']:
+            return [IsAuthenticated(), IsAdminUserType()]
+        # Default: authenticated
+        return [IsAuthenticated()]
+    
+class VendorProductViewSet(viewsets.ModelViewSet):
+    queryset = VendorProduct.objects.all()
+    serializer_class = VendorProductSerializer
+
+    def get_permissions(self):
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        elif self.action == 'create':
+            return [IsAuthenticated(), IsVendorOrAdmin()]
+        elif self.action in ['update', 'partial_update', 'destroy']:
+            return [IsAuthenticated(), IsAdminUserType()]
+        return [IsAuthenticated()]
+    
 
 
+class CartViewSet(viewsets.ModelViewSet):
+    queryset = Cart.objects.all()
+    serializer_class = CartSerializer
+    permission_classes = [IsAuthenticated, IsCustomer]
+
+class CartItemViewSet(viewsets.ModelViewSet):
+    queryset = CartItem.objects.all()
+    serializer_class = CartItemSerializer
+    permission_classes = [IsAuthenticated, IsCustomer]
+    
 
 
+class OrderViewSet(viewsets.ModelViewSet):
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer
 
+    def get_permissions(self):
+        # Anyone logged in can view orders (will filter in queryset)
+        if self.action in ['list', 'retrieve']:
+            return [IsAuthenticated()]
+        # Only customers can create orders (place orders)
+        elif self.action == 'create':
+            return [IsAuthenticated(), IsCustomer()]
+        # Only vendors/admins can update status (approve etc)
+        elif self.action in ['update', 'partial_update', 'destroy']:
+            return [IsAuthenticated(), IsVendor() | IsAdminUserType()]
+        return [IsAuthenticated()]
 
+    def get_queryset(self):
+        user = self.request.user
+        # Admins see all
+        if getattr(user, "user_type", None) == "admin":
+            return Order.objects.all()
+        # Customers see their own orders
+        elif getattr(user, "user_type", None) == "customer":
+            return Order.objects.filter(buyer=user)
+        # Vendors see orders for their products (assume you have a relation)
+        elif getattr(user, "user_type", None) == "vendor":
+            return Order.objects.filter(items__product__vendor=user).distinct()
+        return Order.objects.none()
+
+class OrderItemViewSet(viewsets.ModelViewSet):
+    queryset = OrderItem.objects.all()
+    serializer_class = OrderItemSerializer
+    permission_classes = [IsAuthenticated]
+    
+
+class SubscriptionBoxViewSet(viewsets.ModelViewSet):
+    queryset = SubscriptionBox.objects.all()
+    serializer_class = SubscriptionBoxSerializer
+    permission_classes = [IsAuthenticated, IsCustomer]
+
+class ScheduledItemViewSet(viewsets.ModelViewSet):
+    queryset = ScheduledItem.objects.all()
+    serializer_class = ScheduledItemSerializer
+    permission_classes = [IsAuthenticated, IsCustomer]
+    
+class LogoutView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        try:
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response(status=status.HTTP_205_RESET_CONTENT)
+        except Exception as e:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        
