@@ -45,7 +45,23 @@ INSTALLED_APPS = [
     "corsheaders",
 
 ]
+AUTH_USER_MODEL = 'users.User'
+AUTHENTICATION_BACKENDS = [
+    'users.auth_backend.PhoneBackend',  # (see below)
+    'django.contrib.auth.backends.ModelBackend',
+]
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+}
+from datetime import timedelta
 
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),  # 1 hour, or set as you like
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    # ...other settings
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

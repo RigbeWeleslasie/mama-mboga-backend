@@ -178,7 +178,7 @@ class UserAPITest(APITestCase):
             "phone_number": "0711111111",
             "password_hash": "pw",
             "location": "Loc",
-            "type": "customer"
+            "user_type": "customer"
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 201)
@@ -419,7 +419,7 @@ class UserAPITest(APITestCase):
             "phone_number": "0711111111",
             "password_hash": "pw",
             "location": "Loc",
-            "type": "customer"
+            "user_type": "customer"
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, 201)
