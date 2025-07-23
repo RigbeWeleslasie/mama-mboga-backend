@@ -25,6 +25,8 @@ urlpatterns = [
     path('api/', include('api.urls')),
     path('api-token-auth/', obtain_auth_token),
     path('', home, name='home'),
+    path('api/users/', include('users.urls')),
+    path('users/', include('users.urls')),
     path('api/', include('longitude.urls')),  # Add this
 ]
 
