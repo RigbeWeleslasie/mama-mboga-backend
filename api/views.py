@@ -218,7 +218,7 @@ class MakePayment(APIView):
 
                 payment_data = {
                     "order": order.order_id,
-                    "amount": amount,
+                    "amount": order.total_price,
                     "phone_number": phone_number,
                     "status": "pending",
                     "method": "M-Pesa",
