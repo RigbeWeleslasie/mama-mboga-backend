@@ -1,5 +1,6 @@
 from rest_framework.permissions import BasePermission
 
+
 class IsCustomer(BasePermission):
     """
     Allows access only to users with user_type 'customer'.
