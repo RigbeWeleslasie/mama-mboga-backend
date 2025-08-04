@@ -11,7 +11,7 @@ class CustomUserAdmin(BaseUserAdmin):
         (None, {'fields': ('phone_number', 'name', 'password', 'user_type')}),
         ('Personal info', {'fields': ('profile_picture', 'location', 'shop_name', 'till_number')}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Important dates', {'fields': ('last_login', 'created_at')}),
+        ('Important dates', {'fields': ('last_login',)}),  
     )
     add_fieldsets = (
         (None, {
@@ -19,5 +19,6 @@ class CustomUserAdmin(BaseUserAdmin):
             'fields': ('phone_number', 'name', 'user_type', 'password1', 'password2')}
         ),
     )
+    readonly_fields = ('created_at', 'last_login')  
 
 admin.site.register(User, CustomUserAdmin)

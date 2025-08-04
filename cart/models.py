@@ -1,17 +1,23 @@
 from django.db import models
 from product.models import Product 
 from users.models import User
+from django.db import models
+from django.core.exceptions import ValidationError
+
 
 class Cart(models.Model):
     cart_id = models.AutoField(primary_key=True)
     customer = models.OneToOneField(User, unique=True, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
-    
+
+    def clean(self):
+        if self.customer.user_type != 'customer':
+            raise ValidationError("Only users with user_type 'customer' can have a cart.")
+
     def save(self, *args, **kwargs):
-        if self.customer.type != 'customer':
-            raise ValueError("Only users with type 'customer' can have a cart.")
+        self.clean()
         super().save(*args, **kwargs)
-    
+
     def __str__(self):
         return f"Cart for {self.customer.name}"
         

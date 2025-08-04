@@ -143,7 +143,7 @@ class CartSerializer(serializers.ModelSerializer):
 class VendorSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['user_id', 'name']
+        fields = ['id', 'name']
 
 class VendorProductSerializer(serializers.ModelSerializer):
     vendor = VendorSerializer(read_only=True)
