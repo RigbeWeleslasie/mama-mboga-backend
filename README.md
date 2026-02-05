@@ -1,11 +1,4 @@
-# Safi Green Backend Setup
-
-## Big Minds members 
-| Full Names               | 
-|--------------------|
-| Hewan Mehari       |
-| Kevine Umutoni     |
-| Tirsit Berihu      | 
-| Rigbe Weleslasie   |
-| Fana Bezabih       |
-| Nebyat Hailu       |
+## About This Project
+This is a backend system developed as part of my training and hands-on experience.
+I am currently extending and customizing it to align with real-world business needs,
+including scalability, payments, and user management.
